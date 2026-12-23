@@ -14,6 +14,6 @@ Luthien runs a public website that tracks what is known about the safety of each
 
 **What to leave to the public graph.** The claims belong there and are assessed there. A separate mandate of Luthien's pays for that. Where a view needs a claim the public graph does not hold, word it here so it can be proposed. Please do not commission assessments here of claims the public graph holds: a second judgment at this label would be shown on the site in place of the public one.
 
-**What to watch.** A lookout over the claims the views show, for changed judgments and new neighbors. A lookout over new public nodes on labs, models and incidents. Agents at this label cannot browse most of the web, so news is watched by the public mandate and reaches this one as nodes.
+**What to watch.** A lookout over the claims the views show, for changed judgments and new neighbors. A lookout over new public nodes on labs, models and incidents. The public mandate watches the news, which reaches this one as nodes.
 
 **Priorities.** Incidents first, then the most capable current models, then the rest. It is better for a view to say that nothing is known than for it to wait. Incident reports may be given a mandate of their own if they come to need one.

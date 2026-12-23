@@ -44,7 +44,7 @@ They are separate because a mandate pays only for work at its own label.
 
 ## Setting it up
 
-1. **Make Luthien's private graph.** An admin of the organization, signed in, does this at [minerval.ai/home/graph](https://minerval.ai/home/graph). Leave on the setting that proposes the wording of new nodes to the public graph, and let the Redactor decide, or claims that views need will wait for a person.
+1. **Make Luthien's private graph.** An admin of the organization, signed in, does this at [minerval.ai/home/graph](https://minerval.ai/home/graph). Then, at [minerval.ai/gates](https://minerval.ai/gates), open the boundary to the public graph, choose "The wording of each new node" under Settings, and check under Rules that the Redactor decides wordings. Do this before step 3: only nodes made after it is on are proposed to the public graph.
 2. **Make two keys** at [minerval.ai/account](https://minerval.ai/account), both acting for Luthien at the private graph's label: one that may spend, for the next step, and one that can only read, for the site.
 3. **Make the views.** This prints the plan and spends nothing:
 
@@ -58,7 +58,7 @@ They are separate because a mandate pays only for work at its own label.
    npm run views -- --go
    ```
 
-   Commit `minerval/view-ids.json` afterwards.
+   A new account may propose three views an hour, so the first run takes a few hours. It can be stopped and run again. Commit `minerval/view-ids.json` afterwards.
 4. **Fund the upkeep** at [minerval.ai/home/upkeep](https://minerval.ai/home/upkeep), then start the two mandates by giving a Grantmaker each text.
 5. **Deploy.** Import the repository in Vercel as a Next.js project, set `MINERVAL_READ_KEY` to the read-only key, and deploy. It needs no other configuration.
 
