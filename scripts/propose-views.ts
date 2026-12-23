@@ -68,9 +68,9 @@ for (const p of plan) {
     process.stdout.write(".");
     await sleep(POLL_MS);
   }
-  // With no key, a node at a private label is not found. One that is was
-  // proposed by a key at the public label, and the rest would follow it there.
-  if ((await fetch(`${API}/claims/${ids[p.key]}`)).ok) {
+  // A view proposed by a key at the public label is public, and the rest would follow it there.
+  const { claim } = must(`Reading ${p.key}`, await call("GET", `/claims/${ids[p.key]}`));
+  if (!claim?.label || claim.label === "public") {
     throw new Error(`${p.key} is on the public graph (${ids[p.key]}): this key is not at the private graph's label. Remove it from the ids file and use one that is.`);
   }
 }
