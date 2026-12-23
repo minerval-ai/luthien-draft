@@ -4,5 +4,10 @@
   "incidents": "18bdc413-69e1-420e-b804-29b7f5c773b4",
   "incidents/critical": "c0e19b02-d807-487b-96dd-0db2fa10b280",
   "incidents/serious": "668dbb4f-d712-478f-81ba-2f1434345379",
-  "incidents/contained": "96683560-4cd2-4d73-b436-3e940c267bac"
+  "incidents/contained": "96683560-4cd2-4d73-b436-3e940c267bac",
+  "lab/openai": "28797d3d-b4ab-4d57-84d1-69cea38545ec",
+  "lab/anthropic": "c18db309-354f-4e16-bc04-4571192faafb",
+  "lab/google-deepmind": "63a4ed75-3d60-4b66-88ef-d771868f1ea6",
+  "lab/moonshot": "fd1ee53b-5b02-4d43-a216-2aa93b70f8b7",
+  "report/hugging-face-breach": "16b0895e-1430-45f7-a8d4-fe261bc61fca"
 }
