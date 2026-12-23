@@ -9,7 +9,7 @@ import { test, type TestContext } from "node:test";
 import { PLAN } from "../minerval/plan.ts";
 
 /** Enough of Minerval's API to make views against. */
-async function graph(t: TestContext, { isPublic = false } = {}) {
+async function graph(t: TestContext, { isPublic = false, limited = 0 } = {}) {
   const state = { proposed: [] as string[], paid: [] as string[], written: new Set<string>() };
   const server = createServer(async (req, res) => {
     let raw = "";
@@ -17,6 +17,7 @@ async function graph(t: TestContext, { isPublic = false } = {}) {
     const body = raw ? JSON.parse(raw) : {};
     const send = (status: number, value: unknown) => { res.writeHead(status, { "content-type": "application/json" }); res.end(JSON.stringify(value)); };
     const [, area, id, act] = req.url!.split("/");
+    if (id === "propose-artifact" && limited-- > 0) return send(429, { error: { code: "CONTRIBUTION_RATE_LIMITED" } });
     if (id === "propose-artifact") { assert.equal(body.assess, false); state.proposed.push(body.specification); return send(202, { contribution: { id: `n${state.proposed.length}` } }); }
     if (area === "contributions") return send(200, { contribution: { review_status: "accepted", became_claim_id: id } });
     if (act === "contribute") { assert.equal(body.owls, 2); state.paid.push(id!); state.written.add(id!); return send(201, {}); }
@@ -30,7 +31,7 @@ async function graph(t: TestContext, { isPublic = false } = {}) {
   const run = (...args: string[]) =>
     new Promise<{ code: number; out: string }>((resolve) =>
       execFile(process.execPath, ["scripts/propose-views.ts", ...args], {
-        env: { ...process.env, MINERVAL_API_URL: `http://127.0.0.1:${(server.address() as AddressInfo).port}`, MINERVAL_WORK_KEY: "k", VIEW_IDS_FILE: file, POLL_MS: "5" },
+        env: { ...process.env, MINERVAL_API_URL: `http://127.0.0.1:${(server.address() as AddressInfo).port}`, MINERVAL_WORK_KEY: "k", VIEW_IDS_FILE: file, POLL_MS: "5", LIMIT_MS: "5" },
       }, (error, stdout, stderr) => resolve({ code: error ? 1 : 0, out: stdout + stderr })));
   return { state, run, ids: async () => JSON.parse(await readFile(file, "utf8")) };
 }
@@ -50,6 +51,13 @@ test("each view is proposed and paid for once, however often it is run", async (
   assert.equal(new Set(g.state.paid).size, PLAN.length);
   assert.equal(g.state.paid.length, PLAN.length);
   assert.deepEqual(Object.keys(await g.ids()), PLAN.map((p) => p.key));
+});
+
+test("a proposal over the hourly limit is made again later, once", async (t) => {
+  const g = await graph(t, { limited: 2 });
+  const r = await g.run("--go");
+  assert.equal(r.code, 0, r.out);
+  assert.equal(g.state.proposed.length, PLAN.length);
 });
 
 test("it stops before it would hold more owls than allowed", async (t) => {

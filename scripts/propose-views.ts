@@ -15,6 +15,7 @@ import { PLAN, SCHEMAS, type PlannedView } from "../minerval/plan.ts";
 const API = process.env.MINERVAL_API_URL ?? "https://api.claimgraph.io";
 const KEY = process.env.MINERVAL_WORK_KEY;
 const POLL_MS = Number(process.env.POLL_MS ?? 20_000);
+const LIMIT_MS = Number(process.env.LIMIT_MS ?? 10 * 60_000);
 const IDS = process.env.VIEW_IDS_FILE ?? new URL("../minerval/view-ids.json", import.meta.url);
 /** What each first version may cost. Whatever it does not use comes back. */
 const OWLS_EACH = 2;
@@ -57,9 +58,17 @@ const save = () => writeFile(IDS, JSON.stringify(ids, null, 2) + "\n");
 // The views, unassessed, so that each can link to the others from the start.
 for (const p of plan) {
   if (ids[p.key]) continue;
-  const { contribution } = must(`Proposing ${p.key}`, await call("POST", "/claims/propose-artifact", {
+  const propose = () => call("POST", "/claims/propose-artifact", {
     specification: p.specification, subtype: "view", parts: { json_schema: SCHEMAS[p.kind] }, assess: false,
-  }));
+  });
+  // Minerval takes a few proposals an hour from a new account. Wait for the next.
+  let proposed = await propose();
+  while (proposed.status === 429) {
+    console.log(`${p.key}: waiting for room under Minerval's hourly limit on proposals`);
+    await sleep(LIMIT_MS);
+    proposed = await propose();
+  }
+  const { contribution } = must(`Proposing ${p.key}`, proposed);
   process.stdout.write(`${p.key}: proposed, waiting for review`);
   for (;;) {
     const { contribution: now } = must(`Reading contribution ${contribution.id}`, await call("GET", `/contributions/${contribution.id}`));

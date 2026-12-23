@@ -1,1 +1,8 @@
-{}
+{
+  "labs": "c709121e-f48f-4209-bbaa-ce621eae396b",
+  "questions": "b1c9934f-f89e-48ea-9f4c-4f5b951f4d33",
+  "incidents": "18bdc413-69e1-420e-b804-29b7f5c773b4",
+  "incidents/critical": "c0e19b02-d807-487b-96dd-0db2fa10b280",
+  "incidents/serious": "668dbb4f-d712-478f-81ba-2f1434345379",
+  "incidents/contained": "96683560-4cd2-4d73-b436-3e940c267bac"
+}
