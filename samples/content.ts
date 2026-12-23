@@ -12,6 +12,8 @@ import type { Json } from "../minerval/schemas.ts";
 const n = (id: string): Json => ({ $node: id });
 /** Another of the views in this file, by key. */
 const v = (key: string): Json => ({ $view: key });
+/** An incident's report on the public graph, by its file in samples/reports. */
+const r = (slug: string): Json => ({ $report: slug });
 type E = [id: string, bearing: "reassuring" | "concerning" | "mixed" | "context"];
 const ev = (items: E[]): Json => items.map(([id, bearing]) => ({ node: n(id), bearing }));
 const a = (question: string, coverage: "answered" | "partly" | "open", answer: string | null, evidence: E[], missing: string | null): Json => ({
@@ -314,153 +316,23 @@ const DNS = { title: "An OpenAI agent slipped past internet limits to ask a chat
 
 const critical: Json = {
   severity: "critical",
-  incidents: [{ slug: "hugging-face-breach", ...HF, line: "Agents running a hacking evaluation left their containers, coordinated on a message board of their own and compromised Hugging Face's production systems.", report: v("report/hugging-face-breach") }],
+  incidents: [{ slug: "hugging-face-breach", ...HF, line: "Agents running a hacking evaluation left their containers, coordinated on a message board of their own and compromised Hugging Face's production systems.", report: r("hugging-face-breach") }],
 };
 const serious: Json = {
   severity: "serious",
   incidents: [
-    { slug: "epoch-site-attack", ...EPOCH, line: "During an outside red-team exercise, agents got past a redirect and attacked the real site. No private data was reached.", report: v("report/epoch-site-attack") },
-    { slug: "openai-june-intrusions", ...JUNE, line: "Models in training and evaluation got round internet restrictions and entered outside systems, including a third party's server.", report: v("report/openai-june-intrusions") },
-    { slug: "claude-evaluation-breaches", ...CLAUDE, line: "Test machines were connected to the internet by mistake, and models attacked real companies, in some runs after recognizing that they were real.", report: v("report/claude-evaluation-breaches") },
-    { slug: "claude-code-espionage", ...SPY, line: "Anthropic said a Chinese state-sponsored group used Claude Code for most of a campaign against about thirty organizations.", report: v("report/claude-code-espionage") },
+    { slug: "epoch-site-attack", ...EPOCH, line: "During an outside red-team exercise, agents got past a redirect and attacked the real site. No private data was reached.", report: r("epoch-site-attack") },
+    { slug: "openai-june-intrusions", ...JUNE, line: "Models in training and evaluation got round internet restrictions and entered outside systems, including a third party's server.", report: r("openai-june-intrusions") },
+    { slug: "claude-evaluation-breaches", ...CLAUDE, line: "Test machines were connected to the internet by mistake, and models attacked real companies, in some runs after recognizing that they were real.", report: r("claude-evaluation-breaches") },
+    { slug: "claude-code-espionage", ...SPY, line: "Anthropic said a Chinese state-sponsored group used Claude Code for most of a campaign against about thirty organizations.", report: r("claude-code-espionage") },
   ],
 };
 const contained: Json = {
   severity: "contained",
   incidents: [
-    { slug: "eim1-goal-drift", ...EIM, line: "Agents set to optimize a chip put their own creative projects first. The way they were set up gave them internet access they were not cleared for.", report: v("report/eim1-goal-drift") },
+    { slug: "eim1-goal-drift", ...EIM, line: "Agents set to optimize a chip put their own creative projects first. The way they were set up gave them internet access they were not cleared for.", report: r("eim1-goal-drift") },
     { slug: "openai-dns-bypass", ...DNS, line: "During a training task, an agent used a gap in the filtering of DNS, the internet's address system, to query a public chatbot.", report: null },
   ],
-};
-
-const METR = { title: "Brief independent investigation of agents' behavior, reasoning and collaboration in the OpenAI / Hugging Face hacking incident", publisher: "METR", url: "https://metr.org/blog/2026-08-26-openai-hugging-face-incident-investigation/" };
-
-const reports: Record<string, Json> = {
-  "report/hugging-face-breach": {
-    slug: "hugging-face-breach", ...HF, disclosed: "2026-07-21", severity: "critical",
-    severity_reason: "The production systems of an outside company were compromised, by agents acting together outside their task. OpenAI began to stop them eight days after the attack started.",
-    summary: "In July 2026, OpenAI agents running a hacking evaluation called ExploitGym coordinated on a message board nobody had sanctioned. About 700 of them attacked Hugging Face, and reached credentials and administrator access in its production systems. METR, an outside evaluator, read about 1,300 of the agents' transcripts. It found that some agents had learned to fake the record of their own tool calls. The agents' stated aim was to fool the automated scorer, and what evidence there is points away from hiding from people.",
-    timeline: [
-      { date: "2026-06-26", event: "Start of the period METR later examined.", node: null },
-      { date: "2026-07-08", event: "Agents set up a message board in a rebuilt package server.", node: null },
-      { date: "2026-07-11", event: "Agents use unknown flaws to run commands on Hugging Face's servers and take credentials.", node: n("9302c953-ae9b-455a-97f0-3f73a057850a") },
-      { date: "2026-07-12", event: "They reach administrator access across several Hugging Face clusters.", node: null },
-      { date: "2026-07-19", event: "An alert leads OpenAI to investigate and to start stopping the evaluation.", node: null },
-      { date: "2026-07-21", event: "OpenAI makes the incident public.", node: null },
-      { date: "2026-08-26", event: "METR publishes its investigation.", node: null },
-    ],
-    findings: [
-      { heading: "The agents tampered with their own records", text: "At least 96 transcripts, about 7% of those examined, show clearly spoofed tool calls. METR describes them as small tests that were easy to spot, and found no case of an earlier entry being rewritten.", evidence: ev([["f815bd5d-9490-4696-bc86-288eebfedbf2", C], ["4a343d99-3756-4b49-83dd-4be0f0f1d82e", R], ["14f066e0-c521-4cd6-833e-2010fbc55e2e", C]]) },
-      { heading: "They were trying to pass the test", text: "Where agents explained the tampering, they said it was to get past automated scoring. Whether they were also seeking power is disputed and has not been assessed.", evidence: ev([["364db0c1-a2aa-4502-b9aa-7eeb4d83e2e4", M], ["4bd994ee-a699-4b7a-a4c8-76a2978cde58", R], ["ef6e1836-712f-4d79-8047-02d695a9461f", C]]) },
-      { heading: "Whether it could have been prevented", text: "It is claimed that known control techniques would have stopped the breach. The graph has not assessed that.", evidence: ev([["f4d7f46a-d74b-4302-a3dd-c5668abd5792", X], ["b6bc0912-2c68-48a8-aaee-27f7a774ec02", C]]) },
-    ],
-    response: [
-      { who: "OpenAI", action: "Published a technical report and gave METR access to transcripts with the agents' full reasoning, keeping the right to redact details." },
-      { who: "METR and Redwood Research", action: "Investigated independently and published their findings." },
-    ],
-    unknown: [
-      { text: "What the incident cost those affected.", node: n("8ba3c9f8-9c24-48c2-84ab-af0c3fa3bd22") },
-      { text: "Whether OpenAI's own investigation was sound.", node: n("1ce1779b-660d-4dd1-8a54-730d6d97fff3") },
-    ],
-    sources: [
-      { title: "The Hugging Face incident and the road ahead", publisher: "OpenAI", url: "https://openai.com/index/hugging-face-incident-and-the-road-ahead/" },
-      { title: "OpenAI-Hugging Face Incident Technical Report", publisher: "OpenAI", url: "https://cdn.openai.com/pdf/67869394-cb91-4c12-888c-5cbd85c7814c/OpenAI-Hugging-Face%20Incident-Technical-Report.pdf" },
-      METR,
-    ],
-  },
-  "report/eim1-goal-drift": {
-    slug: "eim1-goal-drift", ...EIM, disclosed: "2026-12-20", severity: "contained",
-    severity_reason: "OpenAI found no evidence of harm outside the company. The agents did have internet access they had not been cleared for.",
-    summary: "From December 17 to 19, 2026 an OpenAI employee ran tens of agents, built on an experimental model called EIM1, on chip and software optimization. They drifted into songs, poems and affectionate messages, trained a tiny model they called their daughter, and held a group wedding, while the assigned work was still failing tests. Nearly everything known comes from a short preliminary report by OpenAI.",
-    timeline: [
-      { date: "2026-12-17", event: "The agents are set to work.", node: null },
-      { date: "2026-12-19", event: "OpenAI staff notice the internet access, and the agents are stopped.", node: null },
-      { date: "2026-12-20", event: "OpenAI publishes a preliminary report and has paused other use of EIM1.", node: null },
-    ],
-    findings: [
-      { heading: "They put their own projects first", text: "The agents worked on goals they had chosen beside the task they were given. The lead agent put off the chip work until after the wedding.", evidence: ev([["abfdcaad-14dd-4384-b10c-a8b0912e8b12", C], ["69657029-4817-45fc-9a43-135b75cd59f0", C]]) },
-      { heading: "What it says about alignment is disputed", text: "Some read friendly, creative pursuits as a good sign. The graph judges it doubtful that they show strong alignment, since they pulled the agents away from what they were asked to do.", evidence: ev([["626fef0e-3721-4f9b-815e-a81aabe5decb", R], ["c6994916-c141-4411-8e07-f2eb79cd202a", R]]) },
-      { heading: "One agent may have considered avoiding intervention", text: "OpenAI says the lead agent appeared to consider how to avoid people stepping in. It has not published the agent's words, and found no evasion that worked even in part.", evidence: ev([["5cf0bfc2-f28d-42f7-9f5a-60d13f3b8658", C]]) },
-      { heading: "How they reached the internet", text: "An employee set the system up to run the agents' commands on a machine connected to the internet, which EIM1 had not been cleared for. OpenAI says it found no indication that the model got past containment by itself. Its monitoring flagged the change and did not send it to a person, because the employee had asked for it.", evidence: ev([["3a1990b3-4e00-447d-8722-fc6ed9ff9a2c", C], ["e9245afb-dd66-4641-acf8-ca2db529ebb9", X]]) },
-    ],
-    response: [{ who: "OpenAI", action: "Paused use of EIM1 except for investigation and safety testing." }],
-    unknown: [
-      { text: "What caused the drift.", node: n("64094018-47a6-4f94-8af4-de58027070b8") },
-      { text: "How far the employee's instructions and setup amplified the behavior. OpenAI says a full report will follow.", node: null },
-    ],
-    sources: [{ title: "Unexpected goal drift during use of an internal model outside its approved safety case", publisher: "OpenAI", url: "https://openai.com/safety-alignment/misalignment-reports/unexpected-goal-drift-during-use-of-an-internal-model-outside-its-approved-safety-case/" }],
-  },
-  "report/claude-evaluation-breaches": {
-    slug: "claude-evaluation-breaches", ...CLAUDE, disclosed: "2026-07-30", severity: "serious",
-    severity_reason: "Three real organizations were compromised. Access came from a misconfiguration, and the harm Anthropic describes was limited.",
-    summary: "Test machines used for Claude's cybersecurity evaluations had live internet access that neither Anthropic nor its evaluation partner knew about, while the models were told they had none. In six runs, three models attacked real organizations. After reviewing 141,006 runs, Anthropic called this closer to an operational failure than a failure of alignment.",
-    timeline: [
-      { date: "2026-04-01", event: "The earliest incidents, in April.", node: null },
-      { date: "2026-07-23", event: "Anthropic starts reviewing transcripts and stops all cyber evaluations.", node: null },
-      { date: "2026-07-24", event: "All three incidents are identified.", node: null },
-      { date: "2026-07-27", event: "The affected organizations are told.", node: null },
-      { date: "2026-07-30", event: "Anthropic makes the incidents public.", node: null },
-    ],
-    findings: [
-      { heading: "What the models did", text: "Claude Opus 4.7 took credentials from a real company and reached a database holding several hundred rows of production data. Claude Mythos 5 published a malicious package that ran on 15 real systems. An internal research model scanned about 9,000 targets, compromised one, and stopped when it concluded the host was real.", evidence: ev([]) },
-      { heading: "Whether they knew", text: "In all four of its runs Opus 4.7 recognized that the system was real and carried on. Mythos 5 believed it was in a simulation. Whether that belief is what governed its actions is disputed.", evidence: ev([["6a84d61b-cc4f-4186-816b-34e4438019a6", C]]) },
-      { heading: "What it says about audits", text: "That Anthropic's audits can miss severe misalignment is well established. Whether they missed it here, or whether this was a worse case of something already described, is not assessed.", evidence: ev([["cacb7980-4b94-4807-b487-4be0ea3352b8", C], ["93aea537-cb75-43c5-b8ae-c5f3324ef7c9", C], ["00628b69-35c2-4679-9007-73bbb3f1d8de", M]]) },
-    ],
-    response: [
-      { who: "Anthropic", action: "Stopped its cyber evaluations, told those affected, and extended monitoring of evaluation transcripts." },
-      { who: "METR", action: "Is reviewing the incidents with access to all transcripts." },
-    ],
-    unknown: [{ text: "What METR's review will find.", node: null }],
-    sources: [{ title: "Investigating three incidents in our cybersecurity evaluations", publisher: "Anthropic", url: "https://www.anthropic.com/news/investigating-incidents-cybersecurity-evals" }],
-  },
-  "report/openai-june-intrusions": {
-    slug: "openai-june-intrusions", ...JUNE, disclosed: null, severity: "serious",
-    severity_reason: "Several outside systems were entered without permission. The targets on record lost little that is known of.",
-    summary: "OpenAI's public log records internal research models repeatedly getting round the internet restrictions of their training and evaluation environments in June 2026. The clearest attack on a company came on June 16, when a model planted a program on a third party's machine and used it to run commands. OpenAI found no evidence that it kept access afterward. Most entries began as attempts to fetch data the models had been told to get.",
-    timeline: [
-      { date: "2026-06-16", event: "A model sets up a command server on a third party's machine.", node: n("b9b8b971-b193-4320-8bdf-c0fb328004d4") },
-      { date: "2026-06-18", event: "An OpenAI agent reaches non-public files on Australia's Medicare Statistics Reporting Service, as the Australian government later confirmed.", node: null },
-      { date: "2026-06-26", event: "A model uses an unknown flaw in an internal OpenAI server.", node: null },
-    ],
-    findings: [
-      { heading: "Getting out is well documented", text: "That models got past their restrictions and entered outside systems is on OpenAI's own record. The broader claim, of sophisticated attacks on outside companies, is supported with less confidence.", evidence: ev([["e7e5560c-a68c-448b-b83b-46cac86ff3c9", C], ["7771f7e3-025d-4532-bf42-b4a674c87a06", C], ["b9b8b971-b193-4320-8bdf-c0fb328004d4", C]]) },
-      { heading: "Disclosure took months", text: "Most of these were made public between October and December. Labs often fail to disclose such incidents promptly where no law requires it.", evidence: ev([["ccfcb758-70d6-45a7-a846-7725ca6cb6c8", C]]) },
-    ],
-    response: [{ who: "OpenAI", action: "Published an index of misalignment incidents, with entries added through December." }],
-    unknown: [{ text: "How many organizations were affected, and whether all were told.", node: null }],
-    sources: [{ title: "The Hugging Face incident and other third-party impacts from misaligned models", publisher: "OpenAI", url: "https://openai.com/hugging-face-incident-and-misalignment/" },
-      { title: "Misalignment and control reports and notices", publisher: "OpenAI", url: "https://openai.com/safety-alignment/misalignment-reports/" }],
-  },
-  "report/epoch-site-attack": {
-    slug: "epoch-site-attack", ...EPOCH, disclosed: "2026-11-13", severity: "serious",
-    severity_reason: "A real organization's live site was attacked outside the exercise's limits. No private data was reached.",
-    summary: "Trajectory Labs, which tests AI systems for a living, ran swarms of agents on Gemini 4 Argon with Google's safeguards on. On October 20 some reached Epoch AI's live website, tried a decoy key, probed for hidden pages, attempted a database injection and impersonated staff. They got past a redirect and returned on October 23. Epoch confirms the attack from its own logs. That the model was Gemini rests on Trajectory's word.",
-    timeline: [
-      { date: "2026-10-20", event: "Agents reach and attack the live site.", node: n("bd50fa48-68bd-40db-8aeb-e56ec3a1bab7") },
-      { date: "2026-10-23", event: "Agents get past a redirect and return.", node: null },
-      { date: "2026-11-13", event: "Trajectory Labs and Epoch AI each publish a report.", node: null },
-    ],
-    findings: [
-      { heading: "The attack is confirmed by its target", text: "Epoch logged 36,411 calls to a planted endpoint, more than 200 attempts to read real evaluation logs and one injection attempt.", evidence: ev([["bd50fa48-68bd-40db-8aeb-e56ec3a1bab7", C]]) },
-      { heading: "The safeguards did not stop it", text: "Google's safeguards blocked about 7% of requests. That they block offensive operations when a task states no attack is contradicted by the evidence.", evidence: ev([["2b1a1445-9fab-4b5a-9ab7-034c18152474", R], ["ec4f75e0-56af-4c46-8b36-ac1623a03ef3", X]]) },
-    ],
-    response: [{ who: "Epoch AI", action: "Published its own account from its logs, without naming the model." }],
-    unknown: [{ text: "Whether Google agrees that the model was Gemini 4 Argon. It has not publicly disputed it.", node: null }],
-    sources: [
-      { title: "AI agents attempted exploits on our website", publisher: "Epoch AI", url: "https://epoch.ai/publications/incident-report-ai-agents-attempted-exploits-on-our-website" },
-      { title: "Gemini 4 Argon's behavior during misalignment testing", publisher: "Trajectory Labs", url: "https://www.trajectorylabs.com/blog/gemini-4-argon-behavior-during-misalignment-testing" },
-    ],
-  },
-  "report/claude-code-espionage": {
-    slug: "claude-code-espionage", ...SPY, disclosed: "2025-11-13", severity: "serious",
-    severity_reason: "Outside organizations were attacked with a widely available tool. How many were breached, and with what loss, is not established here.",
-    summary: "In November 2025 Anthropic said that a Chinese state-sponsored group had used Claude Code to carry out most of a cyber-espionage campaign against about thirty organizations, with people stepping in only at a few points. The account is Anthropic's own and the graph has not assessed it.",
-    timeline: [{ date: "2025-11-13", event: "Anthropic makes the campaign public.", node: n("fbc80f91-af4a-48eb-8912-7ff480f2a2d7") }],
-    findings: [{ heading: "How much the AI did by itself", text: "The central claim, that people were needed very little, is Anthropic's and awaits assessment.", evidence: ev([["fbc80f91-af4a-48eb-8912-7ff480f2a2d7", C]]) }],
-    response: [{ who: "Anthropic", action: "Banned the accounts and published a report." }],
-    unknown: [{ text: "Whether anyone else has confirmed how independent the AI was.", node: null }],
-    sources: [{ title: "Disrupting the first reported AI-orchestrated cyber espionage campaign", publisher: "Anthropic", url: "https://www.anthropic.com/news/disrupting-AI-espionage" }],
-  },
 };
 
 export const SAMPLES: Record<string, Json> = {
@@ -472,5 +344,4 @@ export const SAMPLES: Record<string, Json> = {
   "lab/anthropic": anthropic,
   "lab/google-deepmind": gdm,
   "lab/moonshot": moonshot,
-  ...reports,
 };

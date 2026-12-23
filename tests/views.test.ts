@@ -6,7 +6,7 @@ import type { Bearing, GraphNode } from "../lib/types.ts";
 import { problems } from "../lib/validate.ts";
 import { PLAN } from "../minerval/plan.ts";
 
-const { views } = JSON.parse(await readFile(new URL("../samples/filled.json", import.meta.url), "utf8"));
+const { views, reports } = JSON.parse(await readFile(new URL("../samples/filled.json", import.meta.url), "utf8"));
 const at = (key: string) => views[key].data;
 
 test("every planned view has a sample that matches its schema", () => {
@@ -36,11 +36,7 @@ test("the samples agree on their slugs", () => {
   for (const s of at("incidents").severities) {
     for (const i of at(`incidents/${s.slug}`).incidents) {
       for (const m of i.models) assert.ok(known.has(m), m);
-      if (i.report) {
-        const r = at(`report/${i.slug}`);
-        assert.equal(r.severity, s.slug);
-        for (const k of ["slug", "title", "occurred", "labs", "models"]) assert.deepEqual(r[k], i[k]);
-      }
+      if (i.report) assert.ok(reports[i.report.id], i.report.id);
     }
   }
 });

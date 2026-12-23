@@ -102,17 +102,29 @@ footer.site p { max-width: 65rem; margin: 0 auto; }
 .asks span { color: var(--soft); font-size: .9375rem; }
 
 /* Incidents */
-.incidents, .timeline { margin-top: 1rem; }
-.incidents li, .timeline li { display: grid; grid-template-columns: 11rem minmax(0, 1fr); gap: .25rem 2rem; padding: 1rem 0; border-top: 1px solid var(--rule); }
-.timeline li { padding: .65rem 0; }
-.incidents p, .timeline p { max-width: 42rem; }
+.incidents { margin-top: 1rem; }
+.incidents li { display: grid; grid-template-columns: 11rem minmax(0, 1fr); gap: .25rem 2rem; padding: 1rem 0; border-top: 1px solid var(--rule); }
+.incidents p { max-width: 42rem; }
 .date { color: var(--soft); font-size: .9375rem; line-height: 1.55; }
 .facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(11rem, max-content)); gap: 1rem 2.5rem; margin-top: 1.75rem; }
-.facts .long { grid-column: 1 / -1; max-width: 42rem; }
 dt { font-size: .875rem; color: var(--soft); }
-.plain, .unknown, .sources { max-width: 42rem; margin-top: 1rem; }
-.plain > div, .unknown li, .sources li { padding: .6rem 0; }
+.plain { max-width: 42rem; margin-top: 1rem; }
+.plain > div { padding: .6rem 0; }
 .plain dt { font-size: 1.0625rem; font-weight: 600; color: var(--ink); }
+
+/* An incident's report */
+.document { max-width: 42rem; margin-top: 2.5rem; }
+.document > * + * { margin-top: 1rem; }
+.document h2 { margin-top: 3rem; }
+.document h3 { margin-top: 2rem; }
+.document ul:not(.evidence), .document ol { padding-left: 1.2rem; list-style: disc; }
+.document ol { list-style: decimal; }
+.document li + li { margin-top: .4rem; }
+.document .evidence li { margin-top: 0; }
+.document .figure { max-width: 100%; height: auto; }
+.document pre, .document table { display: block; overflow-x: auto; }
+.document th, .document td { text-align: left; vertical-align: top; padding: .4rem .75rem .4rem 0; border-bottom: 1px solid var(--rule); }
+.written { max-width: 42rem; margin-top: 3rem; padding-top: 1rem; border-top: 1px solid var(--rule); color: var(--soft); font-size: .9375rem; }
 
 /* Models by question */
 .scroll { overflow-x: auto; padding-top: 5.5rem; margin-top: -2.5rem; }
@@ -136,7 +148,7 @@ button { margin-top: 1rem; font: inherit; font-weight: 600; padding: .5rem 1rem;
   .model-line { grid-template-columns: 1fr auto; gap: .1rem 1rem; padding: .7rem 0; }
   .model-line .line { grid-row: 2; grid-column: 1 / -1; } .model-line .who span { display: block; }
   .model-lines .line-key { margin: 0; }
-  .answer, .incidents li, .timeline li { grid-template-columns: minmax(0, 1fr); }
+  .answer, .incidents li { grid-template-columns: minmax(0, 1fr); }
   .tip { width: 14rem; }
   .matrix { min-width: 60rem; } .matrix thead th:first-child { width: 9rem; }
 }

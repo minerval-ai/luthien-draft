@@ -3,7 +3,6 @@
 
 import {
   incidentListSchema,
-  incidentReportSchema,
   incidentsSchema,
   labSchema,
   labsSchema,
@@ -11,15 +10,13 @@ import {
   type Schema,
 } from "./schemas.ts";
 
-export type ViewKind = "labs" | "questions" | "lab" | "incidents" | "incident-list" | "incident-report";
+export type ViewKind = "labs" | "questions" | "lab" | "incidents" | "incident-list";
 
 export interface PlannedView {
-  /** Names the view in this repository. The three without a slash are the ones the site starts from. */
+  /** Names the view in this repository: in view-ids.json, and beside its key in MINERVAL_VIEW_KEYS. */
   key: string;
   kind: ViewKind;
   specification: string;
-  /** The first version is needed for the site to have something to show. */
-  needed: boolean;
 }
 
 export const SCHEMAS: Record<ViewKind, Schema> = {
@@ -28,19 +25,17 @@ export const SCHEMAS: Record<ViewKind, Schema> = {
   lab: labSchema,
   incidents: incidentsSchema,
   "incident-list": incidentListSchema,
-  "incident-report": incidentReportSchema,
 };
 
 /** Said in each specification, because each view has a Steward of its own who reads only its own. */
 const COMMON =
   "Luthien's AI safety tracker, a public website, reads this view and shows it. " +
   "It rests on nodes of the public graph and shows each with the public graph's judgment. " +
-  "Where a claim it needs is not in the graph, it says what is missing, and the claim is worded so that it can be proposed to the public graph. ";
+  "Where the public graph does not hold a claim it needs, it says what is missing. ";
 
 const lab = (slug: string, name: string): PlannedView => ({
   key: `lab/${slug}`,
   kind: "lab",
-  needed: true,
   specification:
     `What is known about the safety of ${name} and of each of its models that Luthien tracks, question by question. ` +
     COMMON +
@@ -52,32 +47,18 @@ const lab = (slug: string, name: string): PlannedView => ({
 const level = (slug: string, name: string): PlannedView => ({
   key: `incidents/${slug}`,
   kind: "incident-list",
-  needed: true,
   specification:
     `The AI safety incidents at the severity level "${name}" (slug: ${slug}), as the view "AI safety incidents by severity" defines that level. ` +
     COMMON +
-    `Each incident is in one level's list and no other, and links to the view that reports it. ` +
-    `An incident is listed once a reliable source has made it public, before its report is written. ` +
+    `Each incident is in one level's list and no other, and links to the artifact on the public graph that reports it, where there is one. ` +
+    `An incident is listed once a reliable source has made it public, whether or not it has a report. ` +
     `It is out of date when an incident becomes public, or when what is learned about one moves it to another level.`,
-});
-
-const report = (slug: string, what: string): PlannedView => ({
-  key: `report/${slug}`,
-  kind: "incident-report",
-  needed: false,
-  specification:
-    `A report on one AI safety incident (slug: ${slug}): ${what}. ` +
-    COMMON +
-    `It separates what is established from what one party says about itself, and says what is not known. ` +
-    `Its severity is the one its own evidence supports on the scale of the view "AI safety incidents by severity". ` +
-    `It is out of date when a new source on the incident appears or a claim it shows is reassessed.`,
 });
 
 export const PLAN: PlannedView[] = [
   {
     key: "labs",
     kind: "labs",
-    needed: true,
     specification:
       "The AI labs and models Luthien tracks. " +
       COMMON +
@@ -89,7 +70,6 @@ export const PLAN: PlannedView[] = [
   {
     key: "questions",
     kind: "questions",
-    needed: true,
     specification:
       "The questions Luthien asks of each AI lab and model. " +
       COMMON +
@@ -100,7 +80,6 @@ export const PLAN: PlannedView[] = [
   {
     key: "incidents",
     kind: "incidents",
-    needed: true,
     specification:
       "AI safety incidents by severity. " +
       COMMON +
@@ -115,10 +94,4 @@ export const PLAN: PlannedView[] = [
   lab("anthropic", "Anthropic"),
   lab("google-deepmind", "Google DeepMind"),
   lab("moonshot", "Moonshot AI"),
-  report("hugging-face-breach", "the breach of Hugging Face's systems by OpenAI's agents in July 2026"),
-  report("eim1-goal-drift", "OpenAI's EIM1 agents pursuing goals of their own, with internet access they were not cleared for, in December 2026"),
-  report("claude-evaluation-breaches", "Claude models reaching the systems of three real organizations during cybersecurity evaluations between April and July 2026"),
-  report("openai-june-intrusions", "OpenAI's internal research models bypassing internet restrictions and reaching outside systems in June 2026"),
-  report("epoch-site-attack", "agents run by Trajectory Labs on Gemini 4 Argon attacking Epoch AI's live website in October 2026"),
-  report("claude-code-espionage", "the use of Claude Code in a cyber-espionage campaign that Anthropic made public in November 2025"),
 ];

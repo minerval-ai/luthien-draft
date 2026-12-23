@@ -3,8 +3,7 @@
 //
 //   npm run views                      say what it would do; needs no key
 //   npm run views -- --go              do it
-//   npm run views -- --go --needed     leave the incident reports for later
-//   npm run views -- --go --most 20    commit at most 20 owls (default 32)
+//   npm run views -- --go --most 20    commit at most 20 owls (default 20)
 //
 // Safe to run again: it goes on from minerval/view-ids.json and what the graph
 // says of each view, and pays only for a view nobody has written.
@@ -22,12 +21,11 @@ const OWLS_EACH = 2;
 
 const args = process.argv.slice(2);
 const go = args.includes("--go");
-const most = args.includes("--most") ? Number(args[args.indexOf("--most") + 1]) : 32;
+const most = args.includes("--most") ? Number(args[args.indexOf("--most") + 1]) : 20;
 if (!Number.isFinite(most) || most < 0) throw new Error("--most takes a number of owls.");
-const plan = PLAN.filter((p) => p.needed || !args.includes("--needed"));
 
 // Each wave reads the slugs and definitions the one before it wrote.
-const WAVES: PlannedView["kind"][][] = [["labs", "questions", "incidents"], ["lab", "incident-list"], ["incident-report"]];
+const WAVES: PlannedView["kind"][][] = [["labs", "questions", "incidents"], ["lab", "incident-list"]];
 
 async function call(method: string, path: string, body?: unknown): Promise<{ status: number; body: any }> {
   const res = await fetch(API + path, {
@@ -46,8 +44,8 @@ const must = (what: string, r: { status: number; body: any }) => {
 };
 
 if (!go) {
-  for (const p of plan) console.log(`${p.key}\n  ${p.specification}\n`);
-  console.log(`${plan.length} views. Proposing them is free. Their first versions would hold up to ${Math.min(most, plan.length * OWLS_EACH)} owls.`);
+  for (const p of PLAN) console.log(`${p.key}\n  ${p.specification}\n`);
+  console.log(`${PLAN.length} views. Proposing them is free. Their first versions would hold up to ${Math.min(most, PLAN.length * OWLS_EACH)} owls.`);
   process.exit(0);
 }
 if (!KEY) throw new Error("Set MINERVAL_WORK_KEY: a key that acts for Luthien at its private graph's label.");
@@ -56,7 +54,7 @@ const ids: Record<string, string> = JSON.parse(await readFile(IDS, "utf8"));
 const save = () => writeFile(IDS, JSON.stringify(ids, null, 2) + "\n");
 
 // The views, unassessed, so that each can link to the others from the start.
-for (const p of plan) {
+for (const p of PLAN) {
   if (ids[p.key]) continue;
   const propose = () => call("POST", "/claims/propose-artifact", {
     specification: p.specification, subtype: "view", parts: { json_schema: SCHEMAS[p.kind] }, assess: false,
@@ -86,7 +84,7 @@ for (const p of plan) {
 
 let held = 0;
 for (const kinds of WAVES) {
-  const wave = plan.filter((p) => kinds.includes(p.kind));
+  const wave = PLAN.filter((p) => kinds.includes(p.kind));
   const waiting = new Set<PlannedView>();
   for (const p of wave) {
     const view = must(`Reading ${p.key}`, await call("GET", `/claims/${ids[p.key]}/view`));
@@ -109,3 +107,5 @@ for (const kinds of WAVES) {
   }
 }
 console.log(`Done. At most ${held} owls held in this run. Commit minerval/view-ids.json.`);
+console.log("The site needs a key for each view, made on these pages as Luthien at the private graph's label:");
+for (const p of PLAN) console.log(`  ${p.key.padEnd(20)} https://minerval.ai/account?key_for=${ids[p.key]}#keys`);

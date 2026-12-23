@@ -1,15 +1,16 @@
 import "server-only";
 import { cache } from "react";
-import { readRoot, readView, type Result } from "./read.ts";
-import type { Answer, Incident, IncidentListData, IncidentsData, Lab, LabData, LabsData, Model, QuestionsData, ReportData, Severity } from "./types.ts";
+import { readReport, readView, type ReportResult, type Result } from "./read.ts";
+import type { Answer, Incident, IncidentListData, IncidentsData, Lab, LabData, LabsData, Model, QuestionsData, Severity } from "./types.ts";
 
-// The site's pages, from the views. Three are read by id; every other view is
-// reached through the links these hold, so a lab, a level or a report that
-// Minerval's agents add appears with nothing changed here.
+// The site's pages, from the views. The three below say which labs and which
+// levels of severity there are; the view of each is read by its name, since
+// each has a key of its own. The incident reports are on the public graph and
+// are reached through the links the severity lists hold.
 
-export const labsView = cache(() => readRoot<LabsData>("labs"));
-export const questionsView = cache(() => readRoot<QuestionsData>("questions"));
-export const incidentsView = cache(() => readRoot<IncidentsData>("incidents"));
+export const labsView = cache(() => readView<LabsData>("labs", "labs"));
+export const questionsView = cache(() => readView<QuestionsData>("questions", "questions"));
+export const incidentsView = cache(() => readView<IncidentsData>("incidents", "incidents"));
 
 export interface LabEntry { lab: Lab; view: Result<LabData> }
 export interface ModelEntry { lab: Lab; model: Model; summary: string | null; answers: Answer[]; view: Result<LabData> }
@@ -18,7 +19,7 @@ export interface IncidentEntry { incident: Incident; severity: Severity }
 export const labs = cache(async (): Promise<LabEntry[]> => {
   const root = await labsView();
   if (!root.ok) return [];
-  return Promise.all(root.view.data.labs.map(async (lab) => ({ lab, view: await readView<LabData>("lab", lab.view?.id) })));
+  return Promise.all(root.view.data.labs.map(async (lab) => ({ lab, view: await readView<LabData>("lab", `lab/${lab.slug}`) })));
 });
 
 export const models = cache(async (): Promise<ModelEntry[]> =>
@@ -38,7 +39,7 @@ export const questions = cache(async (): Promise<QuestionsData> => {
 export const severityLists = cache(async () => {
   const root = await incidentsView();
   if (!root.ok) return [];
-  return Promise.all(root.view.data.severities.map(async (severity) => ({ severity, list: await readView<IncidentListData>("incident-list", severity.list?.id) })));
+  return Promise.all(root.view.data.severities.map(async (severity) => ({ severity, list: await readView<IncidentListData>("incident-list", `incidents/${severity.slug}`) })));
 });
 
 /** Every incident once, newest first. Where two lists hold one, the more severe has it. */
@@ -51,7 +52,8 @@ export const incidents = cache(async (): Promise<IncidentEntry[]> => {
   return [...seen.values()].sort((x, y) => (y.incident.occurred.from < x.incident.occurred.from ? -1 : 1));
 });
 
-export const report = (incident: Incident): Promise<Result<ReportData>> => readView<ReportData>("incident-report", incident.report?.id);
+/** An incident's report, or null while the public graph has none. */
+export const report = async ({ report: node }: Incident): Promise<ReportResult | null> => (node?.url ? readReport(node.id) : null);
 
 /** The answers in the order of the questions, one for each, open where the view has none yet. */
 export function inOrder(asked: QuestionsData, about: "lab" | "model", answers: Answer[]) {

@@ -1,14 +1,36 @@
 import Link from "next/link";
 import { lean, shown } from "@/lib/evidence";
+import { nodeHref } from "@/lib/pages";
 import type { Result } from "@/lib/read";
 import type { IncidentEntry, ModelEntry } from "@/lib/tracker";
 import type { Answer, Evidence, GraphNode, Question } from "@/lib/types";
 import { COVERAGE, judgment, LEAN, stage, when } from "@/lib/words";
 import { Line, LineKey, marks } from "./line";
 
-/** A node in the graph's own words, linked to its page there. */
-export function NodeLink({ node }: { node: GraphNode }) {
-  return <a className="node" href={node.url}>{node.text ?? "A node of the graph"}</a>;
+/** A link to a page of this site or another. With no address, the words alone. */
+export function SiteLink({ href, className, children }: { href: string | null; className?: string; children: React.ReactNode }) {
+  if (!href) return <span className={className}>{children}</span>;
+  return href.startsWith("/") ? <Link className={className} href={href}>{children}</Link> : <a className={className} href={href}>{children}</a>;
+}
+
+/** A node in the graph's own words, linked to its page here or on Minerval. */
+export async function NodeLink({ node }: { node: GraphNode }) {
+  return <SiteLink className="node" href={await nodeHref(node)}>{node.text ?? "A node of the graph"}</SiteLink>;
+}
+
+/** Nodes with the graph's judgment of each. */
+export function NodeList({ nodes }: { nodes: GraphNode[] }) {
+  if (nodes.length === 0) return null;
+  return (
+    <ul className="evidence">
+      {nodes.map((node) => (
+        <li key={node.id}>
+          <span className={`dot ${node.status ?? node.standing ?? node.estimate ? "plain" : "none"}`} aria-hidden="true" />
+          <div><NodeLink node={node} /><p className="judged"><b>{judgment(node)}</b></p></div>
+        </li>
+      ))}
+    </ul>
+  );
 }
 
 export function EvidenceList({ evidence }: { evidence: Evidence[] }) {
@@ -104,7 +126,7 @@ export function IncidentRows({ entries, labNames, showSeverity = true }: { entri
             <h3><Link href={`/incidents/${incident.slug}`}>{incident.title}</Link></h3>
             <p>{incident.line}</p>
             <p className="meta">
-              {[showSeverity ? severity.name : null, ...incident.labs.map((l) => labNames.get(l) ?? l), incident.report ? null : "No report yet"].filter(Boolean).join(" · ")}
+              {[showSeverity ? severity.name : null, ...incident.labs.map((l) => labNames.get(l) ?? l), incident.report?.url ? null : "No report yet"].filter(Boolean).join(" · ")}
             </p>
           </div>
         </li>

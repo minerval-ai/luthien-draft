@@ -7,7 +7,8 @@ export interface GraphNode {
   kind: string | null;
   text: string | null;
   state: string;
-  url: string;
+  /** Its page on Minerval. Null where only Luthien can read the node. */
+  url: string | null;
   status: string | null;
   credence: number | null;
   estimate: unknown;
@@ -54,12 +55,11 @@ export interface IncidentsData { counts: string; severities: Severity[]; left_ou
 export interface Occurred { from: string; to: string | null; precision: "day" | "month" | "year" }
 export interface Incident { slug: string; title: string; occurred: Occurred; labs: string[]; models: string[]; line: string; report: GraphNode | null }
 export interface IncidentListData { severity: string; incidents: Incident[] }
-export interface ReportData {
-  slug: string; title: string; occurred: Occurred; labs: string[]; models: string[]; disclosed: string | null;
-  severity: string; severity_reason: string; summary: string;
-  timeline: { date: string; event: string; node: GraphNode | null }[];
-  findings: { heading: string; text: string; evidence: Evidence[] }[];
-  response: { who: string; action: string }[];
-  unknown: { text: string; node: GraphNode | null }[];
-  sources: { title: string; publisher: string; url: string }[];
+/** An incident's report on the public graph. */
+export interface Report {
+  body: string;
+  written_at: string;
+  fidelity: string | null;
+  /** The nodes the body names that the public can read, by the id it uses. */
+  nodes: ReadonlyMap<string, GraphNode>;
 }

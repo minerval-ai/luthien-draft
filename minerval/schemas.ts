@@ -138,16 +138,6 @@ export const incidentsSchema: Schema = object(
   "How incidents are sorted, and where each level's list is."
 );
 
-const about = {
-  occurred: object({
-    from: date("The first day. Where only the month is known, its first day."),
-    to: orNull(date("The last day, where it ran for more than one.")),
-    precision: { enum: ["day", "month", "year"], description: "How exactly the dates are known." },
-  }),
-  labs: list({ ...slug, description: "A lab's slug." }, "The labs whose systems were involved."),
-  models: list({ ...slug, description: "A model's slug." }, "The tracked models involved. Empty where none is, or where it is not known."),
-};
-
 export const incidentListSchema: Schema = object(
   {
     severity: { ...slug, description: "The level's slug, as the view of incidents gives it." },
@@ -155,43 +145,18 @@ export const incidentListSchema: Schema = object(
       object({
         slug,
         title: text("What happened, in under a dozen words, naming no private person.", 120),
-        ...about,
+        occurred: object({
+          from: date("The first day. Where only the month is known, its first day."),
+          to: orNull(date("The last day, where it ran for more than one.")),
+          precision: { enum: ["day", "month", "year"], description: "How exactly the dates are known." },
+        }),
+        labs: list({ ...slug, description: "A lab's slug." }, "The labs whose systems were involved."),
+        models: list({ ...slug, description: "A model's slug." }, "The tracked models involved. Empty where none is, or where it is not known."),
         line: text("One sentence on what happened.", 300),
-        report: orNull(node(["artifact"], "The view that reports it. Null until it exists.")),
+        report: orNull(node(["artifact"], "The artifact on the public graph that reports it. Null while the public graph has none.")),
       }),
       "The most recent first."
     ),
   },
   "The incidents at one level of severity."
-);
-
-export const incidentReportSchema: Schema = object(
-  {
-    slug: { ...slug, description: "The incident's slug, as its list gives it." },
-    title: text("As its list gives it.", 120),
-    ...about,
-    disclosed: orNull(date("When it was first made public.")),
-    severity: { ...slug, description: "The level's slug, as the view of incidents gives it." },
-    severity_reason: text("Why it is at this level and not the next.", 500),
-    summary: text("What happened, what it did, and how sure we are, for someone who has not heard of it.", 1500),
-    timeline: list(
-      object({ date: date("The day."), event: text("What happened.", 400), node: orNull(node(["claim", "quantity"], "The claim it rests on, where the graph holds one.")) }),
-      "In order."
-    ),
-    findings: list(
-      object({
-        heading: text("What this part settles or asks, in a few words.", 80),
-        text: text("What is known, no stronger than the claims below.", 1200),
-        evidence: list(evidence, "The claims it rests on, with those that dispute it."),
-      }),
-      "What happened, why, what it did, how it was handled: the parts the incident needs."
-    ),
-    response: list(object({ who: text("Who acted.", 80), action: text("What they did.", 400) }), "What was done about it."),
-    unknown: list(
-      object({ text: text("What is not known and would matter.", 400), node: orNull(node(["question", "quantity", "claim"], "The node that asks it, where the graph holds one.")) }),
-      "What is still open."
-    ),
-    sources: list(object({ title: text("Its title.", 300), publisher: text("Who published it.", 120), url: uri("Its address.") }), "The primary sources, then the best independent ones."),
-  },
-  "One incident."
 );

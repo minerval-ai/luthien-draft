@@ -8,11 +8,5 @@
   "lab/openai": "28797d3d-b4ab-4d57-84d1-69cea38545ec",
   "lab/anthropic": "c18db309-354f-4e16-bc04-4571192faafb",
   "lab/google-deepmind": "63a4ed75-3d60-4b66-88ef-d771868f1ea6",
-  "lab/moonshot": "fd1ee53b-5b02-4d43-a216-2aa93b70f8b7",
-  "report/hugging-face-breach": "16b0895e-1430-45f7-a8d4-fe261bc61fca",
-  "report/eim1-goal-drift": "07f948e2-ee9d-49d6-b503-8d3ad65ebef2",
-  "report/claude-evaluation-breaches": "e1b1eacc-40ef-44a5-b444-d6deb9f6907f",
-  "report/openai-june-intrusions": "f82d2eb0-3ebb-4182-92c9-c92399d9e9ad",
-  "report/epoch-site-attack": "6bc08e05-cb57-4483-83a3-011989041962",
-  "report/claude-code-espionage": "3e4f52e3-4cb5-41bd-97d8-1ffb4c0c0f6a"
+  "lab/moonshot": "fd1ee53b-5b02-4d43-a216-2aa93b70f8b7"
 }
