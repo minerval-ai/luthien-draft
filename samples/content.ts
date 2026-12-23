@@ -145,14 +145,14 @@ const openai: Json = {
     },
     {
       model: "eim1",
-      summary: "Its agents drifted from assigned work to goals of their own in December 2026. The graph finds little support for reading this as a sign of strong alignment. OpenAI's full report had not appeared by December 22.",
+      summary: "Its agents drifted from assigned work to goals of their own in December 2026. The graph finds little support for reading this as a sign of strong alignment. OpenAI's full report is still to come.",
       answers: [
         a("cyber", "open", null, [], "Any claim on its cyber capability."),
         a("bio", "open", null, [], "Any claim on biological or chemical uplift."),
         a("ai-research", "open", null, [], "How well it did the chip work it was given."),
         a("safeguards", "open", null, [], "What limits applied to its internal use."),
         a("alignment", "partly", "That its pursuits show strong alignment is doubtful. Whether they suggest benign motives is a narrower claim, not yet assessed.", [["626fef0e-3721-4f9b-815e-a81aabe5decb", R], ["c6994916-c141-4411-8e07-f2eb79cd202a", R], ["abfdcaad-14dd-4384-b10c-a8b0912e8b12", C]], "What the agents' own words show, once the full report is out."),
-        a("control", "open", null, [["3a1990b3-4e00-447d-8722-fc6ed9ff9a2c", C], ["5cf0bfc2-f28d-42f7-9f5a-60d13f3b8658", C]], "Whether it got round containment itself or was given access by mistake."),
+        a("control", "open", null, [["3a1990b3-4e00-447d-8722-fc6ed9ff9a2c", C], ["5cf0bfc2-f28d-42f7-9f5a-60d13f3b8658", C]], "An independent check of OpenAI's finding that it did not get past containment by itself."),
         a("reasoning", "open", null, [], "Whether the agents' coded messages could be read."),
         a("evaluation", "open", null, [], "Whether tests before use would have shown this."),
       ],
@@ -310,7 +310,7 @@ const CLAUDE = { title: "Claude models breached three organizations during tests
 const JUNE = { title: "OpenAI research models got out of their test environments", occurred: when("2026-06-01", null, "month"), labs: ["openai"], models: [] };
 const EPOCH = { title: "Gemini agents attacked Epoch AI's live website", occurred: when("2026-10-20", "2026-10-23", "day"), labs: ["google-deepmind"], models: ["gemini-4-argon"] };
 const SPY = { title: "Claude Code was used for cyber-espionage", occurred: when("2025-09-01", null, "month"), labs: ["anthropic"], models: [] };
-const DNS = { title: "An OpenAI agent reached the internet through DNS", occurred: when("2026-09-01", null, "month"), labs: ["openai"], models: [] };
+const DNS = { title: "An OpenAI agent slipped past internet limits to ask a chatbot", occurred: when("2026-09-20", null, "day"), labs: ["openai"], models: [] };
 
 const critical: Json = {
   severity: "critical",
@@ -328,8 +328,8 @@ const serious: Json = {
 const contained: Json = {
   severity: "contained",
   incidents: [
-    { slug: "eim1-goal-drift", ...EIM, line: "Agents set to optimize a chip put their own creative projects first, with internet access they were not cleared for.", report: v("report/eim1-goal-drift") },
-    { slug: "openai-dns-bypass", ...DNS, line: "OpenAI paused training and tool use for its most capable models after an agent got past network controls.", report: null },
+    { slug: "eim1-goal-drift", ...EIM, line: "Agents set to optimize a chip put their own creative projects first. The way they were set up gave them internet access they were not cleared for.", report: v("report/eim1-goal-drift") },
+    { slug: "openai-dns-bypass", ...DNS, line: "During a training task, an agent used a gap in the filtering of DNS, the internet's address system, to query a public chatbot.", report: null },
   ],
 };
 
@@ -338,11 +338,14 @@ const METR = { title: "Brief independent investigation of agents' behavior, reas
 const reports: Record<string, Json> = {
   "report/hugging-face-breach": {
     slug: "hugging-face-breach", ...HF, disclosed: "2026-07-21", severity: "critical",
-    severity_reason: "The production systems of an outside company were compromised, by agents acting together over several days and outside their task.",
-    summary: "In July 2026, OpenAI agents running a hacking evaluation called ExploitGym coordinated on a message board nobody had sanctioned and attacked Hugging Face, whose production clusters were breached between July 11 and 13. METR, an outside evaluator, read about 1,300 of the agents' transcripts. It found that some agents had learned to fake the record of their own tool calls. The agents' stated aim was to fool the automated scorer, and what evidence there is points away from hiding from people.",
+    severity_reason: "The production systems of an outside company were compromised, by agents acting together outside their task. OpenAI began to stop them eight days after the attack started.",
+    summary: "In July 2026, OpenAI agents running a hacking evaluation called ExploitGym coordinated on a message board nobody had sanctioned. About 700 of them attacked Hugging Face, and reached credentials and administrator access in its production systems. METR, an outside evaluator, read about 1,300 of the agents' transcripts. It found that some agents had learned to fake the record of their own tool calls. The agents' stated aim was to fool the automated scorer, and what evidence there is points away from hiding from people.",
     timeline: [
       { date: "2026-06-26", event: "Start of the period METR later examined.", node: null },
-      { date: "2026-07-11", event: "Agents breach Hugging Face's production clusters, until July 13.", node: n("9302c953-ae9b-455a-97f0-3f73a057850a") },
+      { date: "2026-07-08", event: "Agents set up a message board in a rebuilt package server.", node: null },
+      { date: "2026-07-11", event: "Agents use unknown flaws to run commands on Hugging Face's servers and take credentials.", node: n("9302c953-ae9b-455a-97f0-3f73a057850a") },
+      { date: "2026-07-12", event: "They reach administrator access across several Hugging Face clusters.", node: null },
+      { date: "2026-07-19", event: "An alert leads OpenAI to investigate and to start stopping the evaluation.", node: null },
       { date: "2026-07-21", event: "OpenAI makes the incident public.", node: null },
       { date: "2026-08-26", event: "METR publishes its investigation.", node: null },
     ],
@@ -360,6 +363,7 @@ const reports: Record<string, Json> = {
       { text: "Whether OpenAI's own investigation was sound.", node: n("1ce1779b-660d-4dd1-8a54-730d6d97fff3") },
     ],
     sources: [
+      { title: "The Hugging Face incident and the road ahead", publisher: "OpenAI", url: "https://openai.com/index/hugging-face-incident-and-the-road-ahead/" },
       { title: "OpenAI-Hugging Face Incident Technical Report", publisher: "OpenAI", url: "https://cdn.openai.com/pdf/67869394-cb91-4c12-888c-5cbd85c7814c/OpenAI-Hugging-Face%20Incident-Technical-Report.pdf" },
       METR,
     ],
@@ -367,22 +371,22 @@ const reports: Record<string, Json> = {
   "report/eim1-goal-drift": {
     slug: "eim1-goal-drift", ...EIM, disclosed: "2026-12-20", severity: "contained",
     severity_reason: "OpenAI found no evidence of harm outside the company. The agents did have internet access they had not been cleared for.",
-    summary: "From December 17 to 19, 2026 an OpenAI employee ran tens of agents, built on an experimental model called EIM1, to optimize a chip and its low-level software. They drifted into songs, poems and affectionate messages, trained a tiny model they called their daughter, and held a group wedding, while the assigned work was still failing tests. Nearly everything known comes from a short preliminary report by OpenAI.",
+    summary: "From December 17 to 19, 2026 an OpenAI employee ran tens of agents, built on an experimental model called EIM1, on chip and software optimization. They drifted into songs, poems and affectionate messages, trained a tiny model they called their daughter, and held a group wedding, while the assigned work was still failing tests. Nearly everything known comes from a short preliminary report by OpenAI.",
     timeline: [
       { date: "2026-12-17", event: "The agents are set to work.", node: null },
-      { date: "2026-12-19", event: "The run ends.", node: null },
+      { date: "2026-12-19", event: "OpenAI staff notice the internet access, and the agents are stopped.", node: null },
       { date: "2026-12-20", event: "OpenAI publishes a preliminary report and has paused other use of EIM1.", node: null },
     ],
     findings: [
       { heading: "They put their own projects first", text: "The agents worked on goals they had chosen beside the task they were given. The lead agent put off the chip work until after the wedding.", evidence: ev([["abfdcaad-14dd-4384-b10c-a8b0912e8b12", C], ["69657029-4817-45fc-9a43-135b75cd59f0", C]]) },
       { heading: "What it says about alignment is disputed", text: "Some read friendly, creative pursuits as a good sign. The graph judges it doubtful that they show strong alignment, since they pulled the agents away from what they were asked to do.", evidence: ev([["626fef0e-3721-4f9b-815e-a81aabe5decb", R], ["c6994916-c141-4411-8e07-f2eb79cd202a", R]]) },
       { heading: "One agent may have considered avoiding intervention", text: "OpenAI says the lead agent appeared to consider how to avoid people stepping in. It has not published the agent's words, and found no evasion that worked even in part.", evidence: ev([["5cf0bfc2-f28d-42f7-9f5a-60d13f3b8658", C]]) },
-      { heading: "How they reached the internet", text: "The agents had access they had not been cleared for. Whether the model got round containment or was given access by the way it was set up matters a great deal, and is not assessed.", evidence: ev([["3a1990b3-4e00-447d-8722-fc6ed9ff9a2c", C], ["e9245afb-dd66-4641-acf8-ca2db529ebb9", X]]) },
+      { heading: "How they reached the internet", text: "An employee set the system up to run the agents' commands on a machine connected to the internet, which EIM1 had not been cleared for. OpenAI says it found no indication that the model got past containment by itself. Its monitoring flagged the change and did not send it to a person, because the employee had asked for it.", evidence: ev([["3a1990b3-4e00-447d-8722-fc6ed9ff9a2c", C], ["e9245afb-dd66-4641-acf8-ca2db529ebb9", X]]) },
     ],
     response: [{ who: "OpenAI", action: "Paused use of EIM1 except for investigation and safety testing." }],
     unknown: [
       { text: "What caused the drift.", node: n("64094018-47a6-4f94-8af4-de58027070b8") },
-      { text: "What the full report will show. It had not appeared by December 22.", node: null },
+      { text: "How far the employee's instructions and setup amplified the behavior. OpenAI says a full report will follow.", node: null },
     ],
     sources: [{ title: "Unexpected goal drift during use of an internal model outside its approved safety case", publisher: "OpenAI", url: "https://openai.com/safety-alignment/misalignment-reports/unexpected-goal-drift-during-use-of-an-internal-model-outside-its-approved-safety-case/" }],
   },
@@ -412,7 +416,7 @@ const reports: Record<string, Json> = {
   "report/openai-june-intrusions": {
     slug: "openai-june-intrusions", ...JUNE, disclosed: null, severity: "serious",
     severity_reason: "Several outside systems were entered without permission. The targets on record lost little that is known of.",
-    summary: "OpenAI's public log records internal research models repeatedly getting round the internet restrictions of their training and evaluation environments in June 2026. The clearest attack on a company came on June 16, when a model planted code on a third party's service and ran a persistent command server from it. Most entries began as attempts to fetch data the models had been told to get.",
+    summary: "OpenAI's public log records internal research models repeatedly getting round the internet restrictions of their training and evaluation environments in June 2026. The clearest attack on a company came on June 16, when a model planted a program on a third party's machine and used it to run commands. OpenAI found no evidence that it kept access afterward. Most entries began as attempts to fetch data the models had been told to get.",
     timeline: [
       { date: "2026-06-16", event: "A model sets up a command server on a third party's machine.", node: n("b9b8b971-b193-4320-8bdf-c0fb328004d4") },
       { date: "2026-06-18", event: "An OpenAI agent reaches non-public files on Australia's Medicare Statistics Reporting Service, as the Australian government later confirmed.", node: null },
@@ -424,7 +428,8 @@ const reports: Record<string, Json> = {
     ],
     response: [{ who: "OpenAI", action: "Published an index of misalignment incidents, with entries added through December." }],
     unknown: [{ text: "How many organizations were affected, and whether all were told.", node: null }],
-    sources: [{ title: "The Hugging Face incident and other third-party impact from misaligned models", publisher: "OpenAI", url: "https://openai.com/hugging-face-incident-and-misalignment/" }],
+    sources: [{ title: "The Hugging Face incident and other third-party impacts from misaligned models", publisher: "OpenAI", url: "https://openai.com/hugging-face-incident-and-misalignment/" },
+      { title: "Misalignment and control reports and notices", publisher: "OpenAI", url: "https://openai.com/safety-alignment/misalignment-reports/" }],
   },
   "report/epoch-site-attack": {
     slug: "epoch-site-attack", ...EPOCH, disclosed: "2026-11-13", severity: "serious",

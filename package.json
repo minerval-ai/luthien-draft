@@ -16,8 +16,9 @@
     "render": "node scripts/render-one-file.ts"
   },
   "dependencies": {
-    "@fontsource-variable/schibsted-grotesk": "^5.3.1",
-    "@fontsource-variable/source-serif-4": "^5.3.2",
+    "@fontsource-variable/atkinson-hyperlegible-next": "^5.3.1",
+    "@fontsource-variable/funnel-display": "^5.3.1",
+    "@fontsource-variable/newsreader": "^5.3.1",
     "ajv": "^8.20.0",
     "ajv-formats": "^3.0.1",
     "next": "^16.5.3",

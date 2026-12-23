@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import "@fontsource-variable/schibsted-grotesk";
-import "@fontsource-variable/source-serif-4";
+import "@fontsource-variable/atkinson-hyperlegible-next";
+import "@fontsource-variable/funnel-display";
+import "@fontsource-variable/newsreader";
 import "./site.css";
 import { samplesTakenAt, showingSamples } from "@/lib/read";
 import { day } from "@/lib/words";
@@ -20,7 +21,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
       <body>
         <a className="skip" href="#main">Skip to content</a>
         <header className="site">
-          <Link className="name" href="/">Luthien <span>AI Safety Tracker</span></Link>
+          <Link className="name" href="/"><img src="/luthien.svg" alt="Luthien" /> AI Safety Tracker</Link>
           <nav aria-label="Site">
             <Link href="/models">Models</Link>
             <Link href="/labs">Labs</Link>

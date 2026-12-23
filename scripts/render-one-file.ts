@@ -37,9 +37,12 @@ for (let path; (path = waiting.shift()) !== undefined; ) {
 
 const font = async (family: string, file: string) =>
   `@font-face{font-family:"${family}";font-weight:200 900;font-display:swap;src:url(data:font/woff2;base64,${(await readFile(new URL(`../node_modules/@fontsource-variable/${file}`, import.meta.url))).toString("base64")}) format("woff2")}`;
+const logo = `data:image/svg+xml;base64,${(await readFile(new URL("../public/luthien.svg", import.meta.url))).toString("base64")}`;
+header = header.replace("/luthien.svg", logo);
 const css = [
-  await font("Schibsted Grotesk Variable", "schibsted-grotesk/files/schibsted-grotesk-latin-wght-normal.woff2"),
-  await font("Source Serif 4 Variable", "source-serif-4/files/source-serif-4-latin-wght-normal.woff2"),
+  await font("Atkinson Hyperlegible Next Variable", "atkinson-hyperlegible-next/files/atkinson-hyperlegible-next-latin-wght-normal.woff2"),
+  await font("Funnel Display Variable", "funnel-display/files/funnel-display-latin-wght-normal.woff2"),
+  await font("Newsreader Variable", "newsreader/files/newsreader-latin-wght-normal.woff2"),
   await readFile(new URL("../app/site.css", import.meta.url), "utf8"),
   ".js main > div[hidden]{display:none}",
 ].join("\n");

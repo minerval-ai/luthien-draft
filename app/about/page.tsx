@@ -28,6 +28,7 @@ export default async function About() {
         <p>The dots on a line are not independent, and some matter far more than others. So we give no average and no score. A line with few dots means little has been assessed. It does not mean the model is safe.</p>
         <h2>Conflicts of interest</h2>
         <p>Minerval&rsquo;s agents run on models made by some of the labs tracked here. Read their judgments of those labs with that in mind, and check the evidence on the claim&rsquo;s page.</p>
+        <p>Luthien works with Redwood Research on one of its tools, and Trajectory Labs uses another. Both organizations appear in the incident reports here.</p>
       </section>
       <section>
         <h2>When each part was last written</h2>
