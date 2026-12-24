@@ -1,7 +1,7 @@
 import "server-only";
 import { cache } from "react";
 import { addPage, hrefOf, type SitePages } from "./links.ts";
-import { viewIds } from "./read.ts";
+import { labViewName, viewIds } from "./read.ts";
 import { incidents, incidentsView, labsView } from "./tracker.ts";
 import type { GraphNode } from "./types.ts";
 
@@ -12,7 +12,7 @@ export const sitePages = cache(async (): Promise<SitePages> => {
   const byName = (name: string, path: string) => { const id = viewIds[name]; if (id) pages.set(id, path); };
   for (const name of ["labs", "questions", "incidents"]) byName(name, `/${name}`);
   for (const { slug, view } of labs.ok ? labs.view.data.labs : []) {
-    byName(`lab/${slug}`, `/labs/${slug}`);
+    byName(labViewName(slug), `/labs/${slug}`);
     addPage(pages, view, `/labs/${slug}`);
   }
   for (const { slug, list } of levels.ok ? levels.view.data.severities : []) {

@@ -1,6 +1,6 @@
 import "server-only";
 import { cache } from "react";
-import { readReport, readView, type ReportResult, type Result } from "./read.ts";
+import { labViewName, readReport, readView, type ReportResult, type Result } from "./read.ts";
 import type { Answer, Incident, IncidentListData, IncidentsData, Lab, LabData, LabsData, Model, QuestionsData, Severity } from "./types.ts";
 
 // The site's pages, from the views. The three below say which labs and which
@@ -19,7 +19,7 @@ export interface IncidentEntry { incident: Incident; severity: Severity }
 export const labs = cache(async (): Promise<LabEntry[]> => {
   const root = await labsView();
   if (!root.ok) return [];
-  return Promise.all(root.view.data.labs.map(async (lab) => ({ lab, view: await readView<LabData>("lab", `lab/${lab.slug}`) })));
+  return Promise.all(root.view.data.labs.map(async (lab) => ({ lab, view: await readView<LabData>("lab", labViewName(lab.slug)) })));
 });
 
 export const models = cache(async (): Promise<ModelEntry[]> =>

@@ -20,6 +20,9 @@ const API = process.env.MINERVAL_API_URL ?? "https://api.claimgraph.io";
 const keys = viewKeys(process.env.MINERVAL_VIEW_KEYS);
 /** Each view's id, by name. */
 export const viewIds = ids as Record<string, string | undefined>;
+
+/** The name here of a lab's view. Moonshot's was named before the view of labs gave the lab its slug. */
+export const labViewName = (slug: string): string => `lab/${slug === "moonshot-ai" ? "moonshot" : slug}`;
 const sample = samples as unknown as { taken_at: string; views: Record<string, ViewRead>; reports: Record<string, Omit<Report, "nodes"> & { nodes: Record<string, GraphNode> }> };
 
 /** Whether pages show the samples: until there are keys to the three views the site starts from. */
