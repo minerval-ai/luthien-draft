@@ -31,6 +31,9 @@ export const models = cache(async (): Promise<ModelEntry[]> =>
   )
 );
 
+/** Whether anything at all is written for a model. */
+export const hasAnswers = (answers: Answer[]): boolean => answers.some((a) => a.coverage !== "open");
+
 export const questions = cache(async (): Promise<QuestionsData> => {
   const root = await questionsView();
   return root.ok ? root.view.data : { areas: [], questions: [] };

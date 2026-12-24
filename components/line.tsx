@@ -18,11 +18,11 @@ export function marks(answers: Answer[], href: (question: string) => string): Ma
 }
 
 /** Claims on one line, from those that point to a problem to those that point to safety. */
-export function Line({ marks, label, small = false }: { marks: Mark[]; label: string; small?: boolean }) {
-  const lane = lanes(marks.map((m) => m.at), small ? 0.13 : 0.036);
+export function Line({ marks, label }: { marks: Mark[]; label: string }) {
+  const lane = lanes(marks.map((m) => m.at), 0.036);
   const rows = Math.max(1, ...lane.map((l) => l + 1));
   return (
-    <div className={small ? "line small" : "line"} role="group" aria-label={label} style={{ "--rows": rows } as React.CSSProperties}>
+    <div className="line" role="group" aria-label={label} style={{ "--rows": rows } as React.CSSProperties}>
       {marks.map(({ item, at, href }, i) => (
         <a
           key={item.node.id}

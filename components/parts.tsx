@@ -1,8 +1,8 @@
 import Link from "next/link";
-import { lean, shown } from "@/lib/evidence";
+import { lean, names, shown, withEvidence } from "@/lib/evidence";
 import { nodeHref } from "@/lib/pages";
 import type { Result } from "@/lib/read";
-import type { IncidentEntry, ModelEntry } from "@/lib/tracker";
+import { hasAnswers, type IncidentEntry, type ModelEntry } from "@/lib/tracker";
 import type { Answer, Evidence, GraphNode, Question } from "@/lib/types";
 import { COVERAGE, judgment, LEAN, stage, when } from "@/lib/words";
 import { Line, LineKey, marks } from "./line";
@@ -91,27 +91,44 @@ export function Answers({ rows }: { rows: { area: { slug: string; name: string }
   ));
 }
 
-/** How many of the questions have an answer. */
-export const answered = (answers: Answer[]): number => answers.filter((x) => x.coverage !== "open").length;
+/** The things with nothing written yet, in one line rather than a row each. */
+export function NothingYet({ items, what }: { items: { name: string; href: string }[]; what: string }) {
+  if (items.length === 0) return null;
+  return (
+    <p className="nothing-yet"><b>{what}</b> {items.map(({ name, href }, i) => <span key={href}>{i > 0 ? ", " : ""}<Link href={href}>{name}</Link></span>)}</p>
+  );
+}
 
-/** The site's picture: each model a line, each judged claim a dot on it. */
-export function ModelLines({ entries, asked, showLab = true }: { entries: ModelEntry[]; asked: number; showLab?: boolean }) {
+/**
+ * The site's picture: each model a line, each judged claim that names it
+ * a dot. What is cited for a model without being about it has one line for them
+ * all, so that it is not taken for something known about each.
+ */
+export function ModelLines({ entries, showLab = true }: { entries: ModelEntry[]; showLab?: boolean }) {
+  const known = entries.filter((e) => hasAnswers(e.answers));
+  const general = marks(withEvidence(known.flatMap((e) => e.answers), (node) => !entries.some((e) => names(node, e.model))), (q) => `/questions/${q}`);
   return (
     <div className="model-lines">
-      <LineKey />
-      {entries.map(({ lab, model, answers }) => {
-        const on = marks(answers, (q) => `/models/${model.slug}#${q}`);
+      {known.length > 0 ? <LineKey /> : null}
+      {known.map(({ lab, model, answers }) => {
+        const on = marks(withEvidence(answers, (node) => names(node, model)), (q) => `/models/${model.slug}#${q}`);
         return (
           <div className="model-line" key={model.slug}>
             <p className="who">
               <Link href={`/models/${model.slug}`}>{model.name}</Link>
               {showLab ? <span>{lab.name}</span> : null}
             </p>
-            <Line marks={on} label={`Claims about ${model.name}`} />
-            <p className="tally">{answered(answers)} of {asked} questions</p>
+            {on.length > 0 ? <Line marks={on} label={`Claims about ${model.name}`} /> : <p className="none-own">No judged claim about this model yet</p>}
           </div>
         );
       })}
+      {general.length > 0 ? (
+        <div className="model-line general">
+          <p className="who"><b>Not about one model</b><span>AI models in general, or a lab</span></p>
+          <Line marks={general} label="Claims about AI models in general, or a lab" />
+        </div>
+      ) : null}
+      <NothingYet what="Nothing written yet:" items={entries.filter((e) => !hasAnswers(e.answers)).map(({ model }) => ({ name: model.name, href: `/models/${model.slug}` }))} />
     </div>
   );
 }

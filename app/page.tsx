@@ -1,13 +1,11 @@
 import Link from "next/link";
-import { IncidentRows, ModelLines, Unavailable, answered } from "@/components/parts";
+import { IncidentRows, ModelLines, Unavailable } from "@/components/parts";
 import { incidents, labsView, models, questions } from "@/lib/tracker";
 
 export default async function Home() {
   const [root, entries, asked, events] = await Promise.all([labsView(), models(), questions(), incidents()]);
   if (!root.ok) return <div className="page"><h1>What is known about AI safety</h1><Unavailable what="The list of labs and models" why={root.why} /></div>;
   const perModel = asked.questions.filter((q) => q.about === "model");
-  const total = entries.length * perModel.length;
-  const done = entries.reduce((sum, e) => sum + answered(e.answers), 0);
   const labNames = new Map(root.view.data.labs.map((l) => [l.slug, l.name]));
   return (
     <>
@@ -15,10 +13,11 @@ export default async function Home() {
         <div className="page">
           <h1>How safe are the most capable AI models?</h1>
           <p className="lede">
-            We ask the same {perModel.length} questions of every model. So far {done} of {total} have even a partial answer.
-            Each dot below is one claim, placed by where the evidence on it points.
+            Each dot is one judged claim about that model, placed by where the evidence points.
+            Much is still unjudged, so a line with few dots does not mean a safe model.
           </p>
-          <ModelLines entries={entries} asked={perModel.length} />
+          <ModelLines entries={entries} />
+          <p className="read-on"><Link href="/models">What is known about each model</Link></p>
         </div>
       </section>
       <div className="page">

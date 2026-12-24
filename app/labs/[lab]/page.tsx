@@ -20,7 +20,7 @@ export default async function LabPage(props: Props) {
       {!view.ok ? <Unavailable what="What is known about this lab" why={view.why} /> : null}
       <section>
         <h2>Models</h2>
-        <ModelLines entries={entries.filter((e) => e.lab.slug === lab.slug)} asked={asked.questions.filter((q) => q.about === "model").length} showLab={false} />
+        <ModelLines entries={entries.filter((e) => e.lab.slug === lab.slug)} showLab={false} />
       </section>
       <Answers rows={inOrder(asked, "lab", view.ok ? view.view.data.answers : [])} />
       {involved.length > 0 ? <section><h2>Incidents</h2><IncidentRows entries={involved} labNames={new Map([[lab.slug, lab.name]])} /></section> : null}

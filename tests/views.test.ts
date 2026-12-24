@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { test } from "node:test";
-import { lanes, lean, place, shown } from "../lib/evidence.ts";
+import { clearest, lanes, lean, names, place, shown, withEvidence } from "../lib/evidence.ts";
 import type { Bearing, GraphNode } from "../lib/types.ts";
 import { problems } from "../lib/validate.ts";
 import { PLAN } from "../minerval/plan.ts";
@@ -73,4 +73,14 @@ test("a claim merged into its negation has its meaning turned round", () => {
 
 test("marks that would touch go on different rows", () => {
   assert.deepEqual(lanes([0.5, 0.51, 0.9, 0.52], 0.1), [0, 1, 0, 2]);
+});
+
+test("a claim counts as a model's own only where it names it, and the firmest findings come first", () => {
+  const claim = (text: string, credence: number | null) => ({
+    node: { id: text, resolved_from: null, kind: "claim", text, state: "active", url: null, status: credence === null ? null : "supported", credence, estimate: null, unit: null, standing: null, fidelity: null },
+    bearing: "concerning" as Bearing,
+  });
+  const evidence = [claim("AI models cheat.", 0.99), claim("GPT-6.3 Astra cheats.", 0.99), claim("GPT-6 Astra may cheat.", 0.55), claim("GPT-6 Astra cheats.", 0.9), claim("GPT-6 Astra lies.", null)];
+  const own = withEvidence([{ question: "q", coverage: "partly", answer: null, evidence, missing: null }, { question: "r", coverage: "partly", answer: null, evidence, missing: null }], (node) => names(node, { name: "GPT-6 Astra" }));
+  assert.deepEqual(clearest(own, 3).map((e) => e.node.id), ["GPT-6 Astra cheats.", "GPT-6 Astra may cheat."]);
 });

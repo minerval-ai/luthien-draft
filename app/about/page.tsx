@@ -28,7 +28,7 @@ export default async function About() {
         <p>We choose which labs, models and incidents to follow, and which questions to ask. Minerval&rsquo;s agents write the pages in a private graph that Luthien pays for. The incident reports are on the public graph, like the claims. Paying buys attention to a question and has no say in the answer.</p>
         <h2>How to read the lines</h2>
         <p>Minerval gives many claims a credence, the probability that the claim is true. We also record whether the claim, if true, would be good or bad news for safety. A dot&rsquo;s place combines the two. A worrying claim that is 90% likely sits near the left, and so does a comforting claim that is 10% likely.</p>
-        <p>The dots on a line are not independent, and some matter far more than others. So we give no average and no score. A line with few dots means little has been assessed. It does not mean the model is safe.</p>
+        <p>The dots on a line are not independent, and some matter far more than others. So we give no average and no score. Claims about AI models in general, or about a lab, have a line of their own, because they may not hold for each model. A line with few dots means little has been assessed. It does not mean the model is safe.</p>
         <h2>Conflicts of interest</h2>
         <p>Minerval&rsquo;s agents run on models made by some of the labs tracked here. Read their judgments of those labs with that in mind, and check the evidence on the claim&rsquo;s page.</p>
         <p>Luthien works with Redwood Research on one of its tools, and Trajectory Labs uses another. Both organizations appear in the incident reports here.</p>
