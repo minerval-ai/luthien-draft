@@ -34,9 +34,18 @@ type Missing = { ok: false; why: "absent" | "unwritten" | "unreadable" };
 export type Result<T> = { ok: true; view: ViewRead<T> & { data: T } } | Missing;
 export type ReportResult = { ok: true; report: Report } | Missing;
 
+const RETRY_AFTER_MS = [1_000, 3_000, 8_000];
+
 /** Null where there is nothing at that address. Any other failure is thrown, so that Next goes on serving the page it last built. */
 async function get<T>(path: string, key?: string): Promise<T | null> {
-  const res = await fetch(API + path, { ...(key ? { headers: { "x-api-key": key } } : {}), next: { revalidate: FRESH_FOR } });
+  const ask = () => fetch(API + path, { ...(key ? { headers: { "x-api-key": key } } : {}), next: { revalidate: FRESH_FOR } });
+  let res = await ask();
+  // One read that fails would fail a whole build, and the API has moments when it is busy.
+  for (const wait of RETRY_AFTER_MS) {
+    if (res.status < 500 && res.status !== 429) break;
+    await new Promise((done) => setTimeout(done, wait));
+    res = await ask();
+  }
   if (res.status === 404) return null;
   if (!res.ok) throw new Error(`Reading ${path.slice(0, 120)}: ${res.status} ${(await res.text()).slice(0, 300)}`);
   return (await res.json()) as T;
