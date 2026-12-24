@@ -1,17 +1,22 @@
 import type { Metadata } from "next";
 import type { Result } from "@/lib/read";
-import { showingSamples } from "@/lib/read";
+import { labViewName, showingSamples, viewIds } from "@/lib/read";
 import { incidentsView, labs, labsView, questionsView, severityLists } from "@/lib/tracker";
 import { day } from "@/lib/words";
+
+/** The mandate in Luthien's private graph that pays for keeping the views current. */
+const MANDATE = "https://minerval.ai/mandates/21163776-fc70-4dda-8e26-c2d9a20c9696";
+
+const onMinerval = (view: string): string | null => viewIds[view] ? `https://minerval.ai/claims/${viewIds[view]}` : null;
 
 export const metadata: Metadata = { title: "How it works" };
 
 export default async function About() {
   const [a, b, c, all, lists] = await Promise.all([labsView(), questionsView(), incidentsView(), labs(), severityLists()]);
-  const parts: { name: string; view: Result<unknown> }[] = [
-    { name: "Labs and models", view: a }, { name: "Questions", view: b }, { name: "Severity levels", view: c },
-    ...lists.map(({ severity, list }) => ({ name: `${severity.name} incidents`, view: list })),
-    ...all.map(({ lab, view }) => ({ name: lab.name, view })),
+  const parts: { name: string; at: string; view: Result<unknown> }[] = [
+    { name: "Labs and models", at: "labs", view: a }, { name: "Questions", at: "questions", view: b }, { name: "Severity levels", at: "incidents", view: c },
+    ...lists.map(({ severity, list }) => ({ name: `${severity.name} incidents`, at: `incidents/${severity.slug}`, view: list })),
+    ...all.map(({ lab, view }) => ({ name: lab.name, at: labViewName(lab.slug), view })),
   ];
   return (
     <div className="page">
@@ -29,13 +34,14 @@ export default async function About() {
         <p>Luthien works with Redwood Research on one of its tools, and Trajectory Labs uses another. Both organizations appear in the incident reports here.</p>
       </section>
       <section>
-        <h2>When each part was last written</h2>
+        <h2>Where each part comes from</h2>
+        <p className="meaning">Each part below links to the page on Minerval that this site reads, and a <a href={MANDATE}>mandate</a> pays for keeping them current. These are in Luthien&rsquo;s private graph, so the links work only for Luthien&rsquo;s members, signed in to Minerval.</p>
         <table className="fresh">
           <thead><tr><th scope="col">Part</th><th scope="col">Last written</th></tr></thead>
           <tbody>
-            {parts.map(({ name, view }) => (
+            {parts.map(({ name, at, view }) => (
               <tr key={name}>
-                <th scope="row">{name}</th>
+                <th scope="row">{onMinerval(at) ? <a href={onMinerval(at)!}>{name}</a> : name}</th>
                 <td>{!view.ok ? { absent: "Not started", unwritten: "Being written", unreadable: "Cannot be shown" }[view.why]
                   : showingSamples ? "Sample"
                   : `${view.view.written_at ? day(view.view.written_at) : "Unknown"}${view.view.stale ? ", due for another look" : ""}${view.view.superseded ? `, replaced ${day(view.view.superseded.at)} by a form this site cannot read yet` : ""}`}</td>
